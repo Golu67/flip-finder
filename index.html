@@ -12,7 +12,7 @@
   <header class="top">
     <div class="wrap">
       <h1>Flip Finder</h1>
-      <p>Set a budget and an area. Get items worth reselling, with live searches on Facebook Marketplace and Craigslist.</p>
+      <p>Set a budget and an area. Get links to Facebook Marketplace and Craigslist listings worth reselling.</p>
       <form id="search">
         <label>Budget
           <span class="money"><input id="budget" type="number" min="5" step="1" value="150" required></span>
@@ -47,23 +47,16 @@
         <label class="wide">Specific item (optional)
           <input id="keyword" maxlength="80" placeholder="Trek mountain bike">
         </label>
-        <button type="submit">Find flips</button>
+        <button type="submit">Show my links</button>
       </form>
     </div>
   </header>
 
   <main class="wrap">
-    <section aria-labelledby="resultsTitle">
+    <section id="resultsSection" aria-labelledby="resultsTitle" hidden>
       <h2 id="resultsTitle" aria-live="polite"></h2>
       <p id="resultsNote" class="note"></p>
-      <ul id="results"></ul>
-      <button id="more" type="button" hidden></button>
-    </section>
-
-    <section aria-labelledby="browseTitle">
-      <h2 id="browseTitle">Browse everything in your budget</h2>
-      <p class="note">Wider searches, newest first. Good for spotting underpriced items that are not on the list above.</p>
-      <ul id="browse"></ul>
+      <div id="results"></div>
     </section>
 
     <section aria-labelledby="checkTitle" id="checker">

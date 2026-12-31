@@ -14,13 +14,7 @@ function store(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
 
-let showAll = false;
-
 /* Search links */
-// Every item, tagged with its category's name and Craigslist code.
-const itemsIn = key => (key === "all" ? Object.values(CATEGORIES) : [CATEGORIES[key]])
-  .flatMap(c => c.items.map(i => ({ ...i, code: c.code, group: c.name })));
-
 function links(query, code, maxPrice, s) {
   const fb = new URLSearchParams({ query, maxPrice, sortBy: "creation_time_descend" });
   if (s.recent) fb.set("daysSinceListed", s.recent);
@@ -34,14 +28,7 @@ function links(query, code, maxPrice, s) {
   };
 }
 
-function linkRow(urls, onCheck) {
-  const a = (text, href, cls = "") => el("a", { textContent: text, href, target: "_blank", rel: "noopener noreferrer", className: cls });
-  return el("div", { className: "links" },
-    a("Facebook Marketplace", urls.facebook, "main"),
-    a("Craigslist", urls.craigslist, "main"),
-    a("Sold prices on eBay", urls.ebay),
-    el("button", { type: "button", textContent: "Check a deal", onclick: onCheck }));
-}
+const link = (text, href) => el("a", { textContent: text, href, target: "_blank", rel: "noopener noreferrer" });
 
 // Most to pay: leaves 40% of the low resale estimate for costs and profit.
 const maxPay = item => Math.floor(item.resale[0] * 0.6);
@@ -57,72 +44,68 @@ function settings() {
   };
 }
 
-function search() {
-  const s = settings();
-  const all = s.category === "all";
-  const catName = all ? "All categories" : CATEGORIES[s.category].name;
-  const items = itemsIn(s.category);
-  const list = $("results");
-  list.replaceChildren();
-
-  if (s.keyword) {
-    list.append(el("li", {},
-      el("div", { className: "tag" }, "Pay up to", el("b", { textContent: usd(s.budget) }), "your budget"),
-      el("div", {},
-        el("h3", { textContent: s.keyword }),
-        el("p", { className: "tips", textContent: "Look at eBay sold prices first, then open a search." }),
-        linkRow(links(s.keyword, "sss", s.budget, s), () => startDeal(s.keyword, "")))));
-  }
-
-  const fits = items
-    .filter(i => i.buy <= s.budget)
-    .map(i => ({ ...i, cap: Math.min(s.budget, maxPay(i)) }))
-    .sort((a, b) => (b.resale[0] - b.cap) - (a.resale[0] - a.cap));
-
-  const shown = showAll ? fits : fits.slice(0, 10);
-  for (const i of shown) {
-    list.append(el("li", {},
-      el("div", { className: "tag" }, "Pay up to", el("b", { textContent: usd(i.cap) })),
-      el("div", {},
-        el("h3", { textContent: i.q }),
-        el("p", { className: "figures", textContent: `${all ? i.group + ". " : ""}Resells for about ${usd(i.resale[0])} to ${usd(i.resale[1])}` }),
-        el("p", { className: "tips" }, el("b", { textContent: "Look for: " }), i.look),
-        el("p", { className: "tips" }, el("b", { textContent: "Avoid: " }), i.avoid),
-        linkRow(links(i.q, i.code, i.cap, s), () => startDeal(i.q, i.resale[0])))));
-  }
-
-  const n = fits.length;
-  $("more").hidden = shown.length === n;
-  $("more").textContent = `Show all ${n} ideas`;
-  showBrowse(s);
-  $("resultsTitle").textContent = n
-    ? `${catName}: ${n} ${n === 1 ? "idea" : "ideas"} for ${usd(s.budget)} or less`
-    : `${catName}: no ideas for ${usd(s.budget)} or less`;
-  const cheapest = Math.min(...items.map(i => i.buy));
-  const fbNote = s.fb
-    ? `Facebook opens near ${s.place}. Set the distance there, since links cannot carry it.`
-    : "Facebook uses the location and distance saved in your account, so set those there first.";
-  $("resultsNote").textContent = (n ? "" : `Ideas in this category start around ${usd(cheapest)}. Raise the budget or pick another category. `) + fbNote;
-  store("flip.settings", { budget: $("budget").value, category: s.category, site: s.site, custom: $("area").value === "other", zip: s.zip, distance: s.distance, recent: s.recent });
+// One row: what it is on the left, its links on the right.
+function row(name, detail, anchors, extra) {
+  return el("li", {},
+    el("div", { className: "what" }, el("h4", { textContent: name }), el("p", { textContent: detail })),
+    el("div", { className: "links" }, ...anchors),
+    ...(extra ? [extra] : []));
 }
 
-// Broad links: everything in a category under budget, plus free items.
-function showBrowse(s) {
-  const a = (text, href) => el("a", { textContent: text, href, target: "_blank", rel: "noopener noreferrer" });
+function group(title, rows) {
+  return el("section", { className: "group" }, el("h3", { textContent: title }), el("ul", {}, ...rows));
+}
+
+function itemRow(i, code, s) {
+  const cap = Math.min(s.budget, maxPay(i));
+  const u = links(i.q, code, cap, s);
+  const tips = el("details", {},
+    el("summary", { textContent: "Buying tips" }),
+    el("p", {}, el("b", { textContent: "Look for: " }), i.look),
+    el("p", {}, el("b", { textContent: "Avoid: " }), i.avoid),
+    el("button", { type: "button", textContent: "Work out my profit", onclick: () => startDeal(i.q, i.resale[0]) }));
+  return row(i.q, `Pay up to ${usd(cap)}. Resells for about ${usd(i.resale[0])} to ${usd(i.resale[1])}.`,
+    [link("Facebook", u.facebook), link("Craigslist", u.craigslist), link("eBay sold prices", u.ebay)], tips);
+}
+
+// Craigslist can list a whole category without search words.
+function craigslistAll(code, maxPrice, s) {
+  const u = new URL(links("", code, maxPrice, s).craigslist);
+  u.searchParams.delete("query");
+  if (!maxPrice) u.searchParams.delete("max_price");
+  return u.href;
+}
+
+function search() {
+  const s = settings();
+  const groups = [];
+
+  if (s.keyword) {
+    const u = links(s.keyword, "sss", s.budget, s);
+    groups.push(group("Your item", [row(s.keyword, `Everything up to ${usd(s.budget)}.`,
+      [link("Facebook", u.facebook), link("Craigslist", u.craigslist), link("eBay sold prices", u.ebay)])]));
+  }
+
   const keys = s.category === "all" ? Object.keys(CATEGORIES) : [s.category];
-  const rows = keys.map(k => {
-    const c = CATEGORIES[k];
-    const fb = links(c.browse, c.code, s.budget, s).facebook;
-    const cl = new URL(links("", c.code, s.budget, s).craigslist);
-    cl.searchParams.delete("query");
-    return [c.name, fb, cl.href];
-  });
-  const free = new URL(links("", "zip", 0, s).craigslist);
-  free.searchParams.delete("query");
-  free.searchParams.delete("max_price");
-  $("browse").replaceChildren(...rows.map(([name, fb, cl]) =>
-    el("li", {}, el("span", { textContent: `${name} under ${usd(s.budget)}` }), a("Facebook", fb), a("Craigslist", cl))),
-    el("li", {}, el("span", { textContent: "Free items" }), a("Craigslist", free.href)));
+  for (const key of keys) {
+    const c = CATEGORIES[key];
+    const fits = c.items.filter(i => i.buy <= s.budget)
+      .sort((a, b) => (b.resale[0] - Math.min(s.budget, maxPay(b))) - (a.resale[0] - Math.min(s.budget, maxPay(a))));
+    groups.push(group(c.name, [
+      row(`All ${c.name.toLowerCase()}`, `Everything up to ${usd(s.budget)}.`,
+        [link("Facebook", links(c.browse, c.code, s.budget, s).facebook), link("Craigslist", craigslistAll(c.code, s.budget, s))]),
+      ...fits.map(i => itemRow(i, c.code, s))]));
+  }
+  groups.push(group("Free stuff", [row("Free items", "Costs nothing but the drive.", [link("Craigslist", craigslistAll("zip", 0, s))])]));
+
+  $("results").replaceChildren(...groups);
+  $("resultsSection").hidden = false;
+  const count = $("results").querySelectorAll("a").length;
+  $("resultsTitle").textContent = `${count} links for ${usd(s.budget)} in ${s.place}`;
+  $("resultsNote").textContent = "Each link opens current listings with your price already set, newest first. " + (s.fb
+    ? `Facebook opens near ${s.place}. Set the distance there, since links cannot carry it.`
+    : "Facebook uses the location and distance saved in your account, so set those there first.");
+  store("flip.settings", { budget: $("budget").value, category: s.category, site: s.site, custom: $("area").value === "other", zip: s.zip, distance: s.distance, recent: s.recent });
 }
 
 /* Deal checker */
@@ -219,12 +202,7 @@ if (past) {
 areaChanged(Boolean(past));
 
 $("area").addEventListener("change", () => areaChanged(false));
-$("search").addEventListener("submit", e => { e.preventDefault(); showAll = false; search(); $("resultsTitle").scrollIntoView({ block: "start" }); });
-$("more").addEventListener("click", () => {
-  showAll = true;
-  search();
-  $("results").querySelectorAll("li")[10]?.querySelector("a").focus();
-});
+$("search").addEventListener("submit", e => { e.preventDefault(); search(); $("resultsTitle").scrollIntoView({ block: "start" }); });
 $("deal").addEventListener("input", showVerdict);
 $("deal").addEventListener("submit", e => {
   e.preventDefault();
@@ -234,6 +212,5 @@ $("deal").addEventListener("submit", e => {
   $("saveNote").textContent = kept ? "Saved below." : "Saved for now. This browser blocks storage, so it will disappear when you close the page.";
 });
 
-if ($("search").checkValidity()) search();
 showVerdict();
 showSaved();
