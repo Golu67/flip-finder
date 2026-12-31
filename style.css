@@ -30,7 +30,7 @@ form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16p
 label { display: block; font-size: 14px; font-weight: 600; }
 .wide { grid-column: 1 / -1; }
 small { display: block; font-weight: 400; color: var(--muted); margin-top: 4px; }
-input, select { display: block; width: 100%; height: 44px; margin-top: 4px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); background: #fff; border: 1px solid #84938d; border-radius: 6px; }
+input, select, textarea { display: block; width: 100%; height: 44px; margin-top: 4px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); background: #fff; border: 1px solid #84938d; border-radius: 6px; }
 .money { display: block; position: relative; font-weight: 400; font-size: 16px; }
 .money::before { content: "$"; position: absolute; left: 12px; top: 0; line-height: 44px; color: var(--muted); }
 .money input { padding-left: 26px; }
@@ -53,6 +53,15 @@ main section { padding-top: 48px; }
 #pick button { min-height: 44px; padding: 0 16px; background: var(--tag); color: var(--ink); }
 #pick button + button, #pick button:only-child { background: none; text-decoration: underline; }
 #resultsNote { margin-top: 12px; }
+main #ebay { padding-top: 32px; }
+#ebayItems { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 24px 16px; }
+#ebayItems a { display: grid; gap: 4px; color: var(--ink); text-decoration: none; }
+#ebayItems a:hover span { text-decoration: underline; }
+#ebayItems img, .noimage { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 6px; margin-bottom: 4px; }
+.noimage { display: grid; place-items: center; color: var(--muted); }
+#ebayItems b { font-size: 20px; }
+#ebayItems span { overflow-wrap: anywhere; }
+
 #allLinks { margin-top: 24px; font-size: 16px; }
 #allTitle { font-size: 17px; font-weight: 600; }
 
@@ -74,6 +83,15 @@ details button { min-height: 44px; margin-top: 12px; padding: 0 16px; background
 .message { padding-top: 16px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .verdict p.message { margin-top: 16px; }
 .verdict button { min-height: 44px; margin-top: 12px; padding: 0 16px; background: var(--green); color: #fff; }
+
+textarea { height: auto; padding: 10px 12px; line-height: 1.5; resize: vertical; }
+input[type="file"] { padding: 8px 12px; }
+#ask { grid-template-columns: minmax(0, 1fr); }
+#answer { overflow-wrap: anywhere; }
+#answer h3 { margin-top: 20px; font-size: 16px; }
+#answer ul { margin: 4px 0 0; padding-left: 20px; }
+#answer a { color: var(--green); }
+#answer strong { font-size: 28px; }
 
 .check { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; margin-top: 20px; align-items: start; }
 #deal { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flip Finder</title>
-  <meta name="claude:search" content="Flip Finder is a reselling tool. Enter a budget, area and category to get used items worth flipping, the most to pay, and links to filtered Facebook Marketplace and Craigslist searches. Includes a profit calculator, a message to send the seller and a list of saved deals. Green header with yellow price tags.">
+  <meta name="claude:search" content="Flip Finder is a reselling tool. Enter a budget, area and category to get used items worth flipping, the most to pay, and links to filtered Facebook Marketplace and Craigslist searches. Includes an AI check of a pasted listing or screenshot, a profit calculator, a message to send the seller and a list of saved deals. Green header with yellow price tags.">
   <meta name="description" content="Find used items near you that are worth buying and reselling.">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <header class="top">
@@ -57,10 +57,32 @@
       <h2 id="resultsTitle" aria-live="polite"></h2>
       <div id="pick"></div>
       <p id="resultsNote" class="note"></p>
+      <section id="ebay" aria-labelledby="ebayTitle" hidden>
+        <h3 id="ebayTitle">For sale on eBay</h3>
+        <p id="ebayNote" class="note" role="status"></p>
+        <ul id="ebayItems"></ul>
+      </section>
       <details id="allLinks">
         <summary id="allTitle"></summary>
         <div id="results"></div>
       </details>
+    </section>
+
+    <section aria-labelledby="askTitle" id="asker">
+      <h2 id="askTitle">Ask AI about a deal</h2>
+      <p id="askIntro" class="note">Paste a listing to find out if it is worth buying to resell.</p>
+      <div class="check">
+        <form id="ask">
+          <label>Listing title, price and description
+            <textarea id="listing" rows="7" maxlength="6000"></textarea>
+          </label>
+          <label id="photoLabel" hidden>Screenshot or photos (optional)
+            <input type="file" multiple>
+          </label>
+          <button type="submit" id="askButton">Ask AI</button>
+        </form>
+        <div id="answer" class="verdict" aria-live="polite"><p>The answer uses the costs, fee and profit goal from the calculator below.</p></div>
+      </div>
     </section>
 
     <section aria-labelledby="checkTitle" id="checker">
@@ -97,8 +119,8 @@
     <p>Not affiliated with Facebook, Craigslist or eBay.</p>
   </footer>
 
-  <script src="data.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
   <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(e.id)was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

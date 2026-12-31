@@ -1,5 +1,8 @@
 // Edit this file to add areas, categories or items.
 
+// Address of the eBay service (see ebay-service/SETUP.md). Leave "" to hide eBay listings.
+const EBAY_SERVICE = "";
+
 // [name, craigslist site, example ZIP, facebook city name]
 // Leave the Facebook name "" to use the location saved in the visitor's account.
 const AREAS = [
