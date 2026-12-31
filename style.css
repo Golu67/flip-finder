@@ -40,6 +40,22 @@ form button:hover { background: #f5c21f; }
 :focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
 
 main section { padding-top: 48px; }
+#resultsTitle { font-size: 32px; }
+#pick { margin-top: 20px; padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#pick dl { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 0 0 20px; }
+#pick dt { font-size: 15px; color: var(--muted); }
+#pick dd { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+#pick dl div:first-child dd { padding: 0 8px; margin-left: -8px; background: var(--tag); border-radius: 4px; }
+#pick > p { max-width: 68ch; }
+#pick > p + p { margin-top: 8px; }
+#pick .links { margin-top: 20px; }
+#pick .links + .links { margin-top: 8px; }
+#pick button { min-height: 44px; padding: 0 16px; background: var(--tag); color: var(--ink); }
+#pick button + button, #pick button:only-child { background: none; text-decoration: underline; }
+#resultsNote { margin-top: 12px; }
+#allLinks { margin-top: 24px; font-size: 16px; }
+#allTitle { font-size: 17px; font-weight: 600; }
+
 .group { padding-top: 32px; }
 .group h3 { padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
 .group ul { list-style: none; margin: 0; padding: 0; }

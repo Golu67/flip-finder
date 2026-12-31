@@ -76,6 +76,42 @@ function craigslistAll(code, maxPrice, s) {
   return u.href;
 }
 
+// Best flips first: the biggest gap between the most you pay and the low resale estimate.
+// Items that would need a rare bargain to fit the budget go last.
+function rankPicks(s) {
+  const keys = s.category === "all" ? Object.keys(CATEGORIES) : [s.category];
+  return keys.flatMap(k => CATEGORIES[k].items.map(i => ({ ...i, code: CATEGORIES[k].code, cap: Math.min(s.budget, maxPay(i)) })))
+    .filter(i => i.buy <= s.budget)
+    .sort((a, b) => (b.cap >= b.buy * 1.2) - (a.cap >= a.buy * 1.2) || (b.resale[0] - b.cap) - (a.resale[0] - a.cap));
+}
+
+function showPick(picks, n, s) {
+  const i = picks[n];
+  if (!i) {
+    $("resultsTitle").textContent = `Nothing here fits ${usd(s.budget)}`;
+    $("pick").replaceChildren(el("p", { textContent: "Raise your budget or choose another category." }));
+    return;
+  }
+  const u = links(i.q, i.code, i.cap, s);
+  const figure = (label, value) => el("div", {}, el("dt", { textContent: label }), el("dd", { textContent: value }));
+  $("resultsTitle").textContent = (n ? "Another good flip: " : "Your best flip: ") + i.q;
+  $("pick").replaceChildren(
+    el("dl", {},
+      figure("Pay up to", usd(i.cap)),
+      figure("Sells for about", `${usd(i.resale[0])} to ${usd(i.resale[1])}`),
+      figure("You could make", `${usd(i.resale[0] - i.cap)} or more`)),
+    el("p", {}, el("b", { textContent: "Buy it if: " }), i.look),
+    el("p", {}, el("b", { textContent: "Skip it if: " }), i.avoid),
+    el("div", { className: "links" },
+      link("Find one on Facebook", u.facebook), link("Find one on Craigslist", u.craigslist), link("eBay sold prices", u.ebay)),
+    el("div", { className: "links" },
+      ...(picks.length > 1 ? [el("button", { type: "button", id: "next", textContent: "Show me another item", onclick() {
+        showPick(picks, (n + 1) % picks.length, s);
+        $("next").focus();
+      } })] : []),
+      el("button", { type: "button", textContent: "Work out my profit", onclick: () => startDeal(i.q, i.resale[0]) })));
+}
+
 function search() {
   const s = settings();
   const groups = [];
@@ -101,8 +137,10 @@ function search() {
   $("results").replaceChildren(...groups);
   $("resultsSection").hidden = false;
   const count = $("results").querySelectorAll("a").length;
-  $("resultsTitle").textContent = `${count} links for ${usd(s.budget)} in ${s.place}`;
-  $("resultsNote").textContent = "Each link opens current listings with your price already set, newest first. " + (s.fb
+  $("allTitle").textContent = `See all ${count} links`;
+  $("allLinks").open = Boolean(s.keyword);
+  showPick(rankPicks(s), 0, s);
+  $("resultsNote").textContent = "Links show what is for sale now, at your price, newest first. Profit is a rough estimate before gas and repairs. " + (s.fb
     ? `Facebook opens near ${s.place}. Set the distance there, since links cannot carry it.`
     : "Facebook uses the location and distance saved in your account, so set those there first.");
   store("flip.settings", { budget: $("budget").value, category: s.category, site: s.site, custom: $("area").value === "other", zip: s.zip, distance: s.distance, recent: s.recent });
