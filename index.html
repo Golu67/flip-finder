@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flip Finder</title>
+  <meta name="claude:search" content="Flip Finder is a reselling tool. Enter a budget, area and category to get used items worth flipping, the most to pay, and links to filtered Facebook Marketplace and Craigslist searches. Includes a profit calculator, a message to send the seller and a list of saved deals. Green header with yellow price tags.">
+  <meta name="description" content="Find used items near you that are worth buying and reselling.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Flip Finder</h1>
+      <p>Set a budget and an area. Get items worth reselling, with live searches on Facebook Marketplace and Craigslist.</p>
+      <form id="search">
+        <label>Budget
+          <span class="money"><input id="budget" type="number" min="5" step="1" value="150" required></span>
+        </label>
+        <label>Category
+          <select id="category"></select>
+        </label>
+        <label>Area
+          <select id="area"></select>
+        </label>
+        <label>ZIP code
+          <input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="Five-digit ZIP code" required>
+        </label>
+        <label>Distance
+          <select id="distance">
+            <option value="10">10 miles</option>
+            <option value="25" selected>25 miles</option>
+            <option value="50">50 miles</option>
+            <option value="100">100 miles</option>
+          </select>
+        </label>
+        <label>Listed
+          <select id="recent">
+            <option value="">Any time</option>
+            <option value="1">Last day</option>
+          </select>
+        </label>
+        <label id="customArea" class="wide" hidden>Craigslist site name
+          <input id="subdomain" pattern="[a-z0-9]+" placeholder="boise" title="Lowercase letters and numbers only">
+          <small>The first part of your local Craigslist address, like <b>boise</b> in boise.craigslist.org.</small>
+        </label>
+        <label class="wide">Specific item (optional)
+          <input id="keyword" maxlength="80" placeholder="Trek mountain bike">
+        </label>
+        <button type="submit">Find flips</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="resultsTitle">
+      <h2 id="resultsTitle" aria-live="polite"></h2>
+      <p id="resultsNote" class="note"></p>
+      <ul id="results"></ul>
+      <button id="more" type="button" hidden></button>
+    </section>
+
+    <section aria-labelledby="browseTitle">
+      <h2 id="browseTitle">Browse everything in your budget</h2>
+      <p class="note">Wider searches, newest first. Good for spotting underpriced items that are not on the list above.</p>
+      <ul id="browse"></ul>
+    </section>
+
+    <section aria-labelledby="checkTitle" id="checker">
+      <h2 id="checkTitle">Check a deal</h2>
+      <p class="note">Found a listing? Enter its numbers to see what you would actually keep.</p>
+      <div class="check">
+        <form id="deal">
+          <label class="wide">Item <input id="dName" maxlength="100" required></label>
+          <label class="wide">Listing link (optional) <input id="dUrl" type="url" placeholder="https://"></label>
+          <label>Asking price <span class="money"><input id="dAsk" type="number" min="0" step="0.01" required></span></label>
+          <label>You could sell it for <span class="money"><input id="dSell" type="number" min="0" step="0.01" required></span></label>
+          <label>Repairs, gas, shipping <span class="money"><input id="dCosts" type="number" min="0" step="0.01" value="15" required></span></label>
+          <label>Selling fee % <input id="dFee" type="number" min="0" max="100" step="0.1" value="0" required></label>
+          <label>Profit you want <span class="money"><input id="dGoal" type="number" min="0" step="1" value="40" required></span></label>
+          <button type="submit">Save deal</button>
+          <p id="saveNote" class="wide" role="status"></p>
+        </form>
+        <div id="verdict" class="verdict" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="savedTitle">
+      <h2 id="savedTitle">Saved deals</h2>
+      <p id="savedEmpty" class="note">Nothing saved yet. Deals you save stay in this browser only.</p>
+      <div class="scroll"><table id="saved" hidden>
+        <thead><tr><th>Item</th><th>Asking</th><th>Resale</th><th>Profit</th><th><span class="sr">Remove</span></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Resale figures are rough starting estimates, not live prices. Check sold prices before you buy. Meet in a public place and test the item before paying.</p>
+    <p>Not affiliated with Facebook, Craigslist or eBay.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(e.id)was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
