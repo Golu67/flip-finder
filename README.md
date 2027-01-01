@@ -10,6 +10,10 @@ Enter a budget, area and category. Flip Finder suggests used items that tend to 
 4. Open **Settings**, then **Pages**. Under **Branch**, pick `main` and `/ (root)`, then **Save**.
 5. After a minute or two the site is at `https://YOUR-USERNAME.github.io/flip-finder/`.
 
+## Specific listings
+
+The site cannot read Facebook or Craigslist itself. **Copy request and open Claude** copies a request for specific listings that fit your search; paste it into Claude to run it.
+
 ## Ask AI
 
 Paste a listing under **Ask AI about a deal**. The button copies a full question and opens Claude, where you paste it and can add photos. The site holds no AI key and has no AI bill.

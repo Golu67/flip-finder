@@ -53,6 +53,16 @@ main section { padding-top: 48px; }
 #pick button { min-height: 44px; padding: 0 16px; background: var(--tag); color: var(--ink); }
 #pick button + button, #pick button:only-child { background: none; text-decoration: underline; }
 #resultsNote { margin-top: 12px; }
+main #finder { margin-top: 20px; padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#finder button { min-height: 44px; padding: 0 16px; background: var(--tag); color: var(--ink); }
+#findButton { margin-top: 16px; }
+#findNote a { color: var(--green); }
+#foundItems { list-style: none; margin: 0; padding: 0; }
+#foundItems li { padding: 20px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#foundItems p { max-width: 68ch; margin-top: 6px; }
+#foundItems .asking b { font-size: 26px; margin-right: 8px; }
+#foundItems .links { margin-top: 12px; }
+#foundItems .links button { background: none; text-decoration: underline; }
 main #ebay { padding-top: 32px; }
 #ebayItems { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 24px 16px; }
 #ebayItems a { display: grid; gap: 4px; color: var(--ink); text-decoration: none; }
